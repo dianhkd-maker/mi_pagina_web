@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glow Beauty - Tienda de Maquillaje</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { background: #fff0f5; color: #333; }
+
+    /* ---- PANTALLA DE AUTENTICACIÓN ---- */
+    #pantalla-auth {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff69b4, #ffb6c1, #fff0f5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      background: white;
+      border-radius: 24px;
+      padding: 45px 40px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 15px 50px rgba(255, 20, 147, 0.2);
+      text-align: center;
+    }
+    .auth-card .logo {
+      font-size: 50px;
+      color: #ff1493;
+      margin-bottom: 10px;
+    }
+    .auth-card h1 {
+      font-size: 30px;
+      color: #d63384;
+      margin-bottom: 5px;
+    }
+    .auth-card .subtitulo-auth {
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+    .auth-tabs {
+      display: flex;
+      background: #fff0f5;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 25px;
+    }
+    .auth-tabs button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      background: transparent;
+      color: #999;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+    .auth-tabs button.active {
+      background: white;
+      color: #ff1493;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .auth-form { display: none; }
+    .auth-form.activo { display: block; }
+    .auth-form input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid #ffb6c1;
+      border-radius: 12px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      outline: none;
+      transition: 0.3s;
+    }
+    .auth-form input:focus { border-color: #ff1493; }
+    .auth-form button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, #ff1493, #d63384);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .auth-form button:hover { opacity: 0.9; transform: scale(1.02); }
+    .auth-error {
+      color: #dc3545;
+      font-size: 13px;
+      margin-top: -8px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* ---- APLICACIÓN PRINCIPAL ---- */
+    #app { display: none; }
+
+    /* ---- NAVBAR ---- */
+    .navbar {
+      background: linear-gradient(90deg, #ff1493, #d63384);
+      color: white;
+      padding: 14px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 15px rgba(255, 20, 147, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 500;
+    }
+    .navbar .marca {
+      font-size: 22px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar .nav-derecha {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+    }
+    .navbar .bienvenida { opacity: 0.9; }
+    .navbar .btn-nav {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.3s;
+    }
+    .navbar .btn-nav:hover { background: rgba(255,255,255,0.35); }
+
+    /* ---- PORTADA ---- */
+    .portada {
+      height: 90vh;
+      background: linear-gradient(rgba(255,105,180,0.45), rgba(255,182,193,0.5)),
+        url('https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1400&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      padding: 20px;
+    }
+    .hero {
+      background: rgba(0,0,0,0.38);
+      padding: 45px 50px;
+      border-radius: 28px;
+      backdrop-filter: blur(6px);
+    }
+    .hero h1 { font-size: 58px; margin-bottom: 14px; }
+    .hero p { font-size: 20px; margin-bottom: 22px; opacity: 0.95; }
+    .hero button {
+      padding: 15px 35px;
+      border: none;
+      border-radius: 30px;
+      background: #ff1493;
+      color: white;
+      font-size: 17px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .hero button:hover { background: #ff69b4; transform: scale(1.05); }
+
+    /* ---- SECCIONES ---- */
+    section { padding: 60px 20px; }
+    .titulo-sec {
+      text-align: center;
+      font-size: 36px;
+      color: #d63384;
+      margin-bottom: 40px;
+    }
+
+    /* ---- CARRUSEL + PRODUCTO 2 EN 1 ---- */
+    .carrusel-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(255, 20, 147, 0.15);
+      background: white;
+    }
+    .carrusel-area {
+      position: relative;
+      overflow: hidden;
+    }
+    .carrusel-track {
+      display: flex;
+      transition: transform 0.5s ease;
+    }
+    .slide-producto {
+      min-width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    /* imagen con zoom al TOCAR / click */
+    .slide-img-wrap {
+      position: relative;
+      overflow: hidden;
+      cursor: zoom-in;
+      height: 400px;
+    }
+    .slide-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    /* zoom se activa con clase .zoomed al hacer click */
+    .slide-img-wrap.zoomed img {
+      transform: scale(1.5);
+      cursor: zoom-out;
+    }
+    .zoom-hint {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255,255,255,0.88);
+      border-radius: 30px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #ff1493;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    /* info del producto abajo de la imagen */
+    .slide-info {
+      padding: 22px 28px 28px;
+      background: white;
+    }
+    .slide-info h3 {
+      font-size: 22px;
+      color: #c2185b;
+      margin-bottom: 12px;
+    }
+    .props-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 20px;
+      margin-bottom: 14px;
+    }
+    .props-grid p { font-size: 13px; color: #555; }
+    .slide-pie {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .slide-precio {
+      font-size: 26px;
+      font-weight: bold;
+      color: #ff1493;
+    }
+    .btn-agregar {
+      padding: 12px 28px;
+      background: #ff1493;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-agregar:hover { background: #ff69b4; transform: scale(1.04); }
+
+    /* flechas */
+    .c-btn {
+      position: absolute;
+      top: 195px;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.92);
+      border: none;
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      font-size: 18px;
+      color: #ff1493;
+      cursor: pointer;
+      z-index: 10;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .c-btn:hover { background: #ff1493; color: white; }
+    .c-btn.prev { left: 12px; }
+    .c-btn.next { right: 12px; }
+
+    /* dots */
+    .carrusel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 0 0;
+      background: white;
+    }
+    .dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: #ffb6c1;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .dot.active { background: #ff1493; transform: scale(1.35); }
+
+    /* ---- CARRITO ---- */
+    .carrito-box {
+      background: white;
+      max-width: 900px;
+      margin: 0 auto;
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.09);
+    }
+    .carrito-box h2 {
+      text-align: center;
+      color: #d63384;
+      margin-bottom: 22px;
+      font-size: 26px;
+    }
+    .item-carrito {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 10px;
+      border-bottom: 1px solid #ffe0ec;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .item-carrito h4 { color: #c2185b; margin-bottom: 4px; }
+    .item-carrito p { font-size: 13px; color: #666; }
+    .acciones button {
+      margin: 0 4px;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .sumar { background: #28a745; }
+    .restar { background: #ffc107; color: #333 !important; }
+    .eliminar { background: #dc3545; }
+    .total-carrito {
+      text-align: right;
+      margin-top: 18px;
+      font-size: 24px;
+      color: #c2185b;
+      font-weight: bold;
+    }
+    .btn-comprar {
+      display: block;
+      margin: 18px auto 0;
+      padding: 14px 40px;
+      background: linear-gradient(90deg, #d63384, #ff1493);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-comprar:hover { opacity: 0.9; transform: scale(1.03); }
+
+    /* ---- MODALES ---- */
+    .modal-fondo {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 6000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-fondo.show { display: flex; }
+    .modal-caja {
+      background: white;
+      border-radius: 22px;
+      padding: 36px 32px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 12px 45px rgba(0,0,0,0.18);
+      text-align: center;
+    }
+    .modal-caja h3 {
+      color: #d63384;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+    .modal-caja input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1.5px solid #ffb6c1;
+      border-radius: 12px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      outline: none;
+      transition: 0.3s;
+    }
+    .modal-caja input:focus { border-color: #ff1493; }
+    .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 6px; }
+    .modal-btns button {
+      padding: 11px 26px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-ok { background: #ff1493; color: white; }
+    .btn-ok:hover { background: #ff69b4; }
+    .btn-cancel { background: #f0f0f0; color: #555; }
+    .btn-cancel:hover { background: #ddd; }
+
+    /* ---- TICKET DE IMPRESIÓN ---- */
+    #modal-ticket .modal-caja { max-width: 380px; }
+    .ticket {
+      border: 2px dashed #ffb6c1;
+      border-radius: 14px;
+      padding: 22px;
+      text-align: left;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .ticket .ticket-logo {
+      text-align: center;
+      color: #ff1493;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .ticket .ticket-sub {
+      text-align: center;
+      color: #aaa;
+      font-size: 11px;
+      margin-bottom: 14px;
+    }
+    .ticket hr { border: none; border-top: 1px dashed #ffb6c1; margin: 10px 0; }
+    .ticket .t-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .ticket .t-row span:first-child { color: #666; }
+    .ticket .t-row.total-row {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ff1493;
+      margin-top: 4px;
+    }
+    .ticket .t-gracias {
+      text-align: center;
+      color: #aaa;
+      font-size: 11px;
+      margin-top: 12px;
+    }
+    .btn-imprimir {
+      width: 100%;
+      padding: 12px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: 0.3s;
+    }
+    .btn-imprimir:hover { background: #218838; }
+
+    /* ---- TABLA DE VENTAS ---- */
+    .ventas-sec { padding: 60px 20px; }
+    .tabla-wrap { max-width: 1080px; margin: 0 auto; overflow-x: auto; }
+    .tabla-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1080px;
+      margin: 0 auto 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tabla-top span { color: #999; font-size: 14px; }
+    .btn-limpiar {
+      padding: 9px 20px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-limpiar:hover { background: #c82333; }
+    .tabla-ventas {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+    .tabla-ventas thead {
+      background: linear-gradient(90deg, #ff1493, #d63384);
+      color: white;
+    }
+    .tabla-ventas th { padding: 15px 14px; text-align: left; font-size: 14px; }
+    .tabla-ventas td { padding: 13px 14px; border-bottom: 1px solid #ffe0ec; font-size: 13px; }
+    .tabla-ventas tbody tr:hover { background: #fff5f9; }
+    .tabla-ventas tbody tr:last-child td { border-bottom: none; }
+    .badge-prod {
+      background: #ffe0ec;
+      color: #c2185b;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .sin-ventas { text-align: center; padding: 40px; color: #bbb; font-size: 15px; }
+
+    /* ---- CHATBOT ---- */
+    .chat-toggle {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 5000;
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff1493, #d63384);
+      color: white;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,20,147,0.45);
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chat-toggle:hover { transform: scale(1.1); }
+    .chat-badge {
+      position: absolute;
+      top: -3px; right: -3px;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      width: 19px; height: 19px;
+      font-size: 10px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+    .chat-ventana {
+      position: fixed;
+      bottom: 105px; right: 28px;
+      z-index: 5000;
+      width: 340px;
+      max-height: 500px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      transform: scale(0);
+      transform-origin: bottom right;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .chat-ventana.show { transform: scale(1); }
+    .chat-header {
+      background: linear-gradient(90deg, #ff1493, #d63384);
+      color: white;
+      padding: 15px 18px;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-header .bot-info { display: flex; align-items: center; gap: 10px; }
+    .chat-header .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+    }
+    .chat-header h4 { margin: 0; font-size: 15px; }
+    .chat-header small { font-size: 11px; opacity: 0.8; }
+    .chat-cerrar { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 9px 13px;
+      border-radius: 15px;
+      font-size: 13px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .msg.bot { background: #fff0f5; color: #333; border-bottom-left-radius: 4px; align-self: flex-start; }
+    .msg.user { background: #ff1493; color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
+    .msg.loading { background: #fff0f5; color: #bbb; align-self: flex-start; font-style: italic; }
+    .chat-input {
+      padding: 11px 14px;
+      border-top: 1px solid #ffe0ec;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 9px 13px;
+      border: 1.5px solid #ffb6c1;
+      border-radius: 25px;
+      font-size: 13px;
+      outline: none;
+    }
+    .chat-input input:focus { border-color: #ff1493; }
+    .chat-input button {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: #ff1493;
+      color: white;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: 0.3s;
+    }
+    .chat-input button:hover { background: #ff69b4; }
+
+    footer {
+      background: linear-gradient(90deg, #ff1493, #d63384);
+      text-align: center;
+      padding: 22px;
+      color: white;
+      font-size: 16px;
+      margin-top: 40px;
+    }
+
+    /* ---- PRINT ---- */
+    @media print {
+      body * { visibility: hidden; }
+      #area-print, #area-print * { visibility: visible; }
+      #area-print {
+        position: fixed; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+    }
+    @media (max-width: 650px) {
+      .hero h1 { font-size: 36px; }
+      .props-grid { grid-template-columns: 1fr; }
+      .chat-ventana { width: calc(100vw - 24px); right: 12px; }
+      .navbar .bienvenida { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==============================
+     PANTALLA DE AUTENTICACIÓN
+================================ -->
+<div id="pantalla-auth">
+  <div class="auth-card">
+    <div class="logo"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+    <h1>Glow Beauty</h1>
+    <p class="subtitulo-auth">Tu tienda de maquillaje favorita ✨</p>
+
+    <div class="auth-tabs">
+      <button id="tab-login" class="active" onclick="mostrarTab('login')">
+        <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión
+      </button>
+      <button id="tab-registro" onclick="mostrarTab('registro')">
+        <i class="fa-solid fa-user-plus"></i> Registrarse
+      </button>
+    </div>
+
+    <!-- FORMULARIO LOGIN -->
+    <div class="auth-form activo" id="form-login">
+      <input type="text" id="login-usuario" placeholder="Usuario" autocomplete="username">
+      <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="current-password">
+      <p class="auth-error" id="login-error">Usuario o contraseña incorrectos.</p>
+      <button onclick="iniciarSesion()">
+        <i class="fa-solid fa-door-open"></i> Entrar
+      </button>
+    </div>
+
+    <!-- FORMULARIO REGISTRO -->
+    <div class="auth-form" id="form-registro">
+      <input type="text" id="reg-nombre" placeholder="Nombre completo">
+      <input type="text" id="reg-usuario" placeholder="Nombre de usuario">
+      <input type="password" id="reg-pass" placeholder="Contraseña">
+      <input type="password" id="reg-pass2" placeholder="Confirmar contraseña">
+      <p class="auth-error" id="reg-error">Error en el registro.</p>
+      <button onclick="registrar()">
+        <i class="fa-solid fa-user-plus"></i> Crear cuenta
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     APLICACIÓN PRINCIPAL
+================================ -->
+<div id="app">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="marca">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> Glow Beauty
+    </div>
+    <div class="nav-derecha">
+      <span class="bienvenida" id="nav-saludo">Hola 👋</span>
+      <button class="btn-nav" onclick="cerrarSesion()">
+        <i class="fa-solid fa-right-from-bracket"></i> Salir
+      </button>
+    </div>
+  </nav>
+
+  <!-- PORTADA -->
+  <div class="portada">
+    <div class="hero">
+      <h1><i class="fa-solid fa-sparkles"></i> Bienvenida</h1>
+      <p>Descubre los mejores productos de maquillaje para resaltar tu belleza 💄</p>
+      <button onclick="document.getElementById('sec-productos').scrollIntoView({behavior:'smooth'})">
+        <i class="fa-solid fa-cart-shopping"></i> Ver Productos
+      </button>
+    </div>
+  </div>
+
+  <!-- CARRUSEL + PRODUCTOS 2 EN 1 -->
+  <section id="sec-productos">
+    <h2 class="titulo-sec"><i class="fa-solid fa-heart"></i> Productos Destacados</h2>
+
+    <div class="carrusel-wrapper">
+      <div class="carrusel-area">
+        <div class="carrusel-track" id="c-track">
+
+          <!-- SLIDE 1: Labial Rosa -->
+          <div class="slide-producto">
+            <div class="slide-img-wrap" id="img-wrap-0" onclick="toggleZoom(0)">
+              <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?q=80&w=1200&auto=format&fit=crop" alt="Labial Rosa">
+              <div class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Toca para zoom</div>
+            </div>
+            <div class="slide-info">
+              <h3><i class="fa-solid fa-lips"></i> Labial Rosa</h3>
+              <div class="props-grid">
+                <p><b>Color:</b> Rosa brillante</p>
+                <p><b>Contenido:</b> 10 ml</p>
+                <p><b>Duración:</b> 24 horas</p>
+                <p><b>Marca:</b> Glow Beauty</p>
+                <p><b>Ingredientes:</b> Naturales</p>
+                <p><b>Tipo:</b> Mate y humectante</p>
+              </div>
+              <div class="slide-pie">
+                <span class="slide-precio">$150 MXN</span>
+                <button class="btn-agregar" onclick="agregarCarrito('Labial Rosa',150)">
+                  <i class="fa-solid fa-cart-plus"></i> Agregar al carrito
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: Base Líquida -->
+          <div class="slide-producto">
+            <div class="slide-img-wrap" id="img-wrap-1" onclick="toggleZoom(1)">
+              <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=1200&auto=format&fit=crop" alt="Base Líquida">
+              <div class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Toca para zoom</div>
+            </div>
+            <div class="slide-info">
+              <h3><i class="fa-solid fa-droplet"></i> Base Líquida</h3>
+              <div class="props-grid">
+                <p><b>Tono:</b> Beige claro</p>
+                <p><b>Contenido:</b> 30 ml</p>
+                <p><b>Protección:</b> SPF 15</p>
+                <p><b>Marca:</b> Beauty Skin</p>
+                <p><b>Tipo:</b> Piel mixta</p>
+                <p><b>Acabado:</b> Natural</p>
+              </div>
+              <div class="slide-pie">
+                <span class="slide-precio">$280 MXN</span>
+                <button class="btn-agregar" onclick="agregarCarrito('Base Líquida',280)">
+                  <i class="fa-solid fa-cart-plus"></i> Agregar al carrito
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: Paleta de Sombras -->
+          <div class="slide-producto">
+            <div class="slide-img-wrap" id="img-wrap-2" onclick="toggleZoom(2)">
+              <img src="https://images.unsplash.com/photo-1583241800698-dc4b1f4a5d17?q=80&w=1200&auto=format&fit=crop" alt="Paleta de Sombras">
+              <div class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Toca para zoom</div>
+            </div>
+            <div class="slide-info">
+              <h3><i class="fa-solid fa-eye"></i> Paleta de Sombras</h3>
+              <div class="props-grid">
+                <p><b>Colores:</b> 12 tonos</p>
+                <p><b>Contenido:</b> 24 g</p>
+                <p><b>Acabado:</b> Mate y brillante</p>
+                <p><b>Marca:</b> Glam Studio</p>
+                <p><b>Duración:</b> Larga duración</p>
+                <p><b>Uso:</b> Día y noche</p>
+              </div>
+              <div class="slide-pie">
+                <span class="slide-precio">$350 MXN</span>
+                <button class="btn-agregar" onclick="agregarCarrito('Paleta de Sombras',350)">
+                  <i class="fa-solid fa-cart-plus"></i> Agregar al carrito
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: Rubor -->
+          <div class="slide-producto">
+            <div class="slide-img-wrap" id="img-wrap-3" onclick="toggleZoom(3)">
+              <img src="https://images.unsplash.com/photo-1631214500004-8f54f42a7543?q=80&w=1200&auto=format&fit=crop" alt="Rubor Natural">
+              <div class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Toca para zoom</div>
+            </div>
+            <div class="slide-info">
+              <h3><i class="fa-solid fa-star"></i> Rubor Natural</h3>
+              <div class="props-grid">
+                <p><b>Tono:</b> Melocotón rosa</p>
+                <p><b>Contenido:</b> 8 g</p>
+                <p><b>Acabado:</b> Satinado</p>
+                <p><b>Marca:</b> Glow Beauty</p>
+                <p><b>Duración:</b> 12 horas</p>
+                <p><b>Tipo:</b> Polvo compacto</p>
+              </div>
+              <div class="slide-pie">
+                <span class="slide-precio">$220 MXN</span>
+                <button class="btn-agregar" onclick="agregarCarrito('Rubor Natural',220)">
+                  <i class="fa-solid fa-cart-plus"></i> Agregar al carrito
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Flechas -->
+        <button class="c-btn prev" onclick="moverSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="c-btn next" onclick="moverSlide(1)"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+
+      <!-- Dots -->
+      <div class="carrusel-dots" id="c-dots">
+        <button class="dot active" onclick="irSlide(0)"></button>
+        <button class="dot" onclick="irSlide(1)"></button>
+        <button class="dot" onclick="irSlide(2)"></button>
+        <button class="dot" onclick="irSlide(3)"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARRITO -->
+  <section>
+    <div class="carrito-box">
+      <h2><i class="fa-solid fa-bag-shopping"></i> Carrito de Compras</h2>
+      <div id="lista-carrito"></div>
+      <div class="total-carrito" id="total-carrito">Total: $0 MXN</div>
+      <button class="btn-comprar" onclick="abrirModalCompra()">
+        <i class="fa-solid fa-credit-card"></i> Finalizar Compra
+      </button>
+    </div>
+  </section>
+
+  <!-- TABLA DE VENTAS -->
+  <section class="ventas-sec" id="sec-ventas">
+    <h2 class="titulo-sec"><i class="fa-solid fa-chart-line"></i> Registro de Ventas</h2>
+    <div class="tabla-top">
+      <span id="ventas-count">0 registros</span>
+      <button class="btn-limpiar" onclick="limpiarVentas()">
+        <i class="fa-solid fa-trash"></i> Limpiar registros
+      </button>
+    </div>
+    <div class="tabla-wrap">
+      <table class="tabla-ventas">
+        <thead>
+          <tr>
+            <th>#ID</th>
+            <th>Producto</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Cantidad</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body">
+          <tr><td colspan="6" class="sin-ventas"><i class="fa-solid fa-box-open"></i> Sin ventas registradas aún</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p><i class="fa-solid fa-heart"></i> Glow Beauty © 2026 — Proyecto Preparatoria</p>
+  </footer>
+
+</div><!-- fin #app -->
+
+<!-- MODAL: CONFIRMAR COMPRA -->
+<div class="modal-fondo" id="modal-compra">
+  <div class="modal-caja">
+    <h3><i class="fa-solid fa-user-check"></i> Confirmar Compra</h3>
+    <input type="text" id="input-cliente" placeholder="Tu nombre completo" maxlength="60">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="cerrarModal('modal-compra')">Cancelar</button>
+      <button class="btn-ok" onclick="confirmarCompra()">
+        <i class="fa-solid fa-check"></i> Confirmar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TICKET -->
+<div class="modal-fondo" id="modal-ticket">
+  <div class="modal-caja">
+    <h3><i class="fa-solid fa-receipt"></i> Ticket de Compra</h3>
+    <div id="area-print">
+      <div class="ticket" id="contenido-ticket"></div>
+    </div>
+    <button class="btn-imprimir" onclick="imprimirTicket()">
+      <i class="fa-solid fa-print"></i> Imprimir Ticket
+    </button>
+    <div class="modal-btns">
+      <button class="btn-cancel" style="width:100%" onclick="cerrarModal('modal-ticket')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR -->
+<div class="modal-fondo" id="modal-confirmar">
+  <div class="modal-caja">
+    <div style="font-size:42px;margin-bottom:10px;" id="confirm-icono">⚠️</div>
+    <h3 id="confirm-titulo">¿Estás segura?</h3>
+    <p id="confirm-mensaje" style="color:#888;font-size:15px;margin-bottom:22px;"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="cerrarModal('modal-confirmar')">Cancelar</button>
+      <button class="btn-ok" id="confirm-ok">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AVISO -->
+<div class="modal-fondo" id="modal-aviso">
+  <div class="modal-caja">
+    <div style="font-size:42px;margin-bottom:10px;" id="aviso-icono">✅</div>
+    <h3 id="aviso-titulo">¡Listo!</h3>
+    <p id="aviso-msg" style="color:#888;font-size:15px;margin-bottom:22px;"></p>
+    <button class="btn-ok" style="width:100%;padding:12px;" onclick="cerrarModal('modal-aviso')">Entendido</button>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<button class="chat-toggle" id="chat-toggle" onclick="toggleChat()" style="position:fixed">
+  <i class="fa-solid fa-comments"></i>
+  <span class="chat-badge" id="chat-badge">1</span>
+</button>
+
+<div class="chat-ventana" id="chat-ventana">
+  <div class="chat-header">
+    <div class="bot-info">
+      <div class="avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+      <div>
+        <h4>Glowy ✨</h4>
+        <small>Asistente de Belleza</small>
+      </div>
+    </div>
+    <button class="chat-cerrar" onclick="toggleChat()">×</button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="chat-input">
+    <input type="text" id="chat-input" placeholder="Escribe tu pregunta..."
+      onkeydown="if(event.key==='Enter') enviarMsg()">
+    <button onclick="enviarMsg()"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   USUARIOS / AUTH
+============================================================ */
+let usuarioActual = null;
+
+function obtenerUsuarios(){
+  return JSON.parse(localStorage.getItem('gb_usuarios') || '{}');
+}
+
+function mostrarTab(tab){
+  document.getElementById('form-login').classList.toggle('activo', tab === 'login');
+  document.getElementById('form-registro').classList.toggle('activo', tab === 'registro');
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-registro').classList.toggle('active', tab === 'registro');
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('reg-error').style.display = 'none';
+}
+
+function iniciarSesion(){
+  const u = document.getElementById('login-usuario').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const usuarios = obtenerUsuarios();
+  const err = document.getElementById('login-error');
+  if(usuarios[u] && usuarios[u].pass === p){
+    usuarioActual = { usuario: u, nombre: usuarios[u].nombre };
+    document.getElementById('pantalla-auth').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('nav-saludo').textContent = '¡Hola, ' + usuarios[u].nombre + '! 👋';
+    err.style.display = 'none';
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function registrar(){
+  const nombre = document.getElementById('reg-nombre').value.trim();
+  const u = document.getElementById('reg-usuario').value.trim();
+  const p = document.getElementById('reg-pass').value;
+  const p2 = document.getElementById('reg-pass2').value;
+  const err = document.getElementById('reg-error');
+  if(!nombre || !u || !p){
+    err.textContent = 'Rellena todos los campos.';
+    err.style.display = 'block'; return;
+  }
+  if(p !== p2){
+    err.textContent = 'Las contraseñas no coinciden.';
+    err.style.display = 'block'; return;
+  }
+  const usuarios = obtenerUsuarios();
+  if(usuarios[u]){
+    err.textContent = 'Ese usuario ya existe. Elige otro.';
+    err.style.display = 'block'; return;
+  }
+  usuarios[u] = { nombre, pass: p };
+  localStorage.setItem('gb_usuarios', JSON.stringify(usuarios));
+  err.style.display = 'none';
+  mostrarTab('login');
+  document.getElementById('login-usuario').value = u;
+  mostrarAviso('🎉', '¡Cuenta creada!', 'Ya puedes iniciar sesión con tu usuario y contraseña 🌸');
+}
+
+function mostrarConfirm(icono, titulo, mensaje, accion){
+  document.getElementById('confirm-icono').textContent = icono;
+  document.getElementById('confirm-titulo').textContent = titulo;
+  document.getElementById('confirm-mensaje').textContent = mensaje;
+  document.getElementById('confirm-ok').onclick = function(){
+    cerrarModal('modal-confirmar');
+    accion();
+  };
+  abrirModal('modal-confirmar');
+}
+
+function mostrarAviso(icono, titulo, mensaje){
+  document.getElementById('aviso-icono').textContent = icono;
+  document.getElementById('aviso-titulo').textContent = titulo;
+  document.getElementById('aviso-msg').textContent = mensaje;
+  abrirModal('modal-aviso');
+}
+
+function cerrarSesion(){
+  mostrarConfirm('👋', '¿Cerrar sesión?', '¿Segura que deseas salir de tu cuenta?', function(){
+    usuarioActual = null;
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('pantalla-auth').style.display = 'flex';
+    document.getElementById('login-usuario').value = '';
+    document.getElementById('login-pass').value = '';
+  });
+}
+
+/* ============================================================
+   CARRUSEL
+============================================================ */
+let slideActual = 0;
+const totalSlides = 4;
+
+function actualizarCarrusel(){
+  document.getElementById('c-track').style.transform = `translateX(-${slideActual * 100}%)`;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === slideActual));
+}
+
+function moverSlide(dir){
+  slideActual = (slideActual + dir + totalSlides) % totalSlides;
+  actualizarCarrusel();
+}
+
+function irSlide(i){
+  slideActual = i;
+  actualizarCarrusel();
+}
+
+setInterval(() => moverSlide(1), 5000);
+
+/* ============================================================
+   ZOOM AL TOCAR
+============================================================ */
+function toggleZoom(i){
+  const wrap = document.getElementById('img-wrap-' + i);
+  wrap.classList.toggle('zoomed');
+}
+
+/* ============================================================
+   CARRITO
+============================================================ */
+let carrito = JSON.parse(localStorage.getItem('gb_carrito') || '[]');
+
+function guardarCarrito(){
+  localStorage.setItem('gb_carrito', JSON.stringify(carrito));
+}
+
+function agregarCarrito(nombre, precio){
+  const ex = carrito.find(x => x.nombre === nombre);
+  if(ex){ ex.cantidad++; } else { carrito.push({nombre, precio, cantidad: 1}); }
+  guardarCarrito();
+  mostrarCarrito();
+}
+
+function cambiarCantidad(nombre, d){
+  carrito = carrito.map(x => {
+    if(x.nombre === nombre) x.cantidad += d;
+    return x;
+  }).filter(x => x.cantidad > 0);
+  guardarCarrito();
+  mostrarCarrito();
+}
+
+function quitarProducto(nombre){
+  carrito = carrito.filter(x => x.nombre !== nombre);
+  guardarCarrito();
+  mostrarCarrito();
+}
+
+function mostrarCarrito(){
+  const lista = document.getElementById('lista-carrito');
+  const totalEl = document.getElementById('total-carrito');
+  lista.innerHTML = '';
+  let total = 0;
+  if(carrito.length === 0){
+    lista.innerHTML = '<p style="text-align:center;color:#bbb;padding:20px;font-size:15px;"><i class="fa-solid fa-cart-shopping"></i> El carrito está vacío</p>';
+  }
+  carrito.forEach(item => {
+    total += item.precio * item.cantidad;
+    lista.innerHTML += `
+      <div class="item-carrito">
+        <div>
+          <h4>${item.nombre}</h4>
+          <p>$${item.precio} MXN × ${item.cantidad} = <b>$${item.precio * item.cantidad} MXN</b></p>
+        </div>
+        <div class="acciones">
+          <button class="sumar" onclick="cambiarCantidad('${item.nombre}',1)">+</button>
+          <button class="restar" onclick="cambiarCantidad('${item.nombre}',-1)">−</button>
+          <button class="eliminar" onclick="quitarProducto('${item.nombre}')">Quitar</button>
+        </div>
+      </div>`;
+  });
+  totalEl.textContent = `Total: $${total} MXN`;
+}
+
+/* ============================================================
+   MODALES
+============================================================ */
+function abrirModalCompra(){
+  if(carrito.length === 0){
+    mostrarAviso('🛒', 'Carrito vacío', 'Agrega al menos un producto al carrito antes de continuar.');
+    return;
+  }
+  document.getElementById('input-cliente').value = usuarioActual ? usuarioActual.nombre : '';
+  abrirModal('modal-compra');
+}
+
+function abrirModal(id){
+  document.getElementById(id).classList.add('show');
+}
+
+function cerrarModal(id){
+  document.getElementById(id).classList.remove('show');
+}
+
+/* ============================================================
+   VENTAS + TICKET
+============================================================ */
+let ventas = JSON.parse(localStorage.getItem('gb_ventas') || '[]');
+
+function confirmarCompra(){
+  const cliente = document.getElementById('input-cliente').value.trim();
+  if(!cliente){
+    mostrarAviso('✏️', 'Falta tu nombre', 'Por favor escribe tu nombre completo para continuar.');
+    return;
+  }
+  const fecha = new Date().toLocaleDateString('es-MX', {day:'2-digit', month:'2-digit', year:'numeric'});
+  const hora = new Date().toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
+  const folio = 'GB' + String(ventas.length + 1).padStart(4, '0');
+
+  const itemsTicket = [...carrito];
+  const totalCompra = itemsTicket.reduce((s, x) => s + x.precio * x.cantidad, 0);
+
+  carrito.forEach(item => {
+    ventas.push({
+      id: ventas.length + 1,
+      producto: item.nombre,
+      fecha,
+      cliente,
+      cantidad: item.cantidad,
+      total: item.precio * item.cantidad
+    });
+  });
+
+  localStorage.setItem('gb_ventas', JSON.stringify(ventas));
+  carrito = [];
+  guardarCarrito();
+  mostrarCarrito();
+  cerrarModal('modal-compra');
+  renderTabla();
+  generarTicket(folio, cliente, fecha, hora, itemsTicket, totalCompra);
+  abrirModal('modal-ticket');
+}
+
+function generarTicket(folio, cliente, fecha, hora, items, total){
+  const filas = items.map(x =>
+    `<div class="t-row"><span>${x.nombre} x${x.cantidad}</span><span>$${x.precio * x.cantidad} MXN</span></div>`
+  ).join('');
+
+  document.getElementById('contenido-ticket').innerHTML = `
+    <div class="ticket-logo"><i class="fa-solid fa-wand-magic-sparkles"></i> Glow Beauty</div>
+    <div class="ticket-sub">Tienda de Maquillaje</div>
+    <hr>
+    <div class="t-row"><span>Folio:</span><span><b>${folio}</b></span></div>
+    <div class="t-row"><span>Cliente:</span><span>${cliente}</span></div>
+    <div class="t-row"><span>Fecha:</span><span>${fecha} ${hora}</span></div>
+    <hr>
+    ${filas}
+    <hr>
+    <div class="t-row total-row"><span>TOTAL:</span><span>$${total} MXN</span></div>
+    <div class="t-gracias">¡Gracias por tu compra! 💕<br>Vuelve pronto</div>`;
+}
+
+function imprimirTicket(){
+  window.print();
+}
+
+function limpiarVentas(){
+  mostrarConfirm('🗑️', '¿Borrar registros?', '¿Segura que deseas eliminar todos los registros de ventas? Esta acción no se puede deshacer.', function(){
+    ventas = [];
+    localStorage.removeItem('gb_ventas');
+    renderTabla();
+    mostrarAviso('✅', '¡Registros eliminados!', 'Todos los registros de ventas han sido borrados.');
+  });
+}
+
+function renderTabla(){
+  const tbody = document.getElementById('tabla-body');
+  document.getElementById('ventas-count').textContent = ventas.length + ' registros';
+  if(ventas.length === 0){
+    tbody.innerHTML = '<tr><td colspan="6" class="sin-ventas"><i class="fa-solid fa-box-open"></i> Sin ventas registradas aún</td></tr>';
+    return;
+  }
+  tbody.innerHTML = ventas.map(v => `
+    <tr>
+      <td><b>#${String(v.id).padStart(3,'0')}</b></td>
+      <td><span class="badge-prod">${v.producto}</span></td>
+      <td>${v.fecha}</td>
+      <td>${v.cliente}</td>
+      <td style="text-align:center">${v.cantidad}</td>
+      <td style="color:#ff1493;font-weight:bold">$${v.total.toLocaleString('es-MX')} MXN</td>
+    </tr>`).join('');
+}
+
+/* ============================================================
+   CHATBOT
+============================================================ */
+let chatAbierto = false;
+
+function toggleChat(){
+  chatAbierto = !chatAbierto;
+  document.getElementById('chat-ventana').classList.toggle('show', chatAbierto);
+  document.getElementById('chat-badge').style.display = 'none';
+  if(chatAbierto && chatHistorial.length === 0){
+    addMsgBot('¡Hola! 💕 Soy Glowy, tu asistente de belleza. ¿En qué puedo ayudarte? Puedo orientarte sobre nuestros productos, colores, tips de maquillaje y más ✨');
+  }
+  if(chatAbierto) setTimeout(() => document.getElementById('chat-input').focus(), 300);
+}
+
+function addMsgBot(txt){
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.textContent = txt;
+  document.getElementById('chat-msgs').appendChild(d);
+  document.getElementById('chat-msgs').scrollTop = 99999;
+}
+
+function addMsgUser(txt){
+  const d = document.createElement('div');
+  d.className = 'msg user'; d.textContent = txt;
+  document.getElementById('chat-msgs').appendChild(d);
+  document.getElementById('chat-msgs').scrollTop = 99999;
+}
+
+function respuestaGlowy(msg){
+  const t = msg.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+  /* saludos */
+  if(/^(hola|hi|hey|buenas|buen dia|buenos dias|buenas tardes|buenas noches|ola|holaa|que tal|como estas|saludos)/.test(t))
+    return '¡Hola! 💕 Bienvenida a Glow Beauty. Soy Glowy, tu asistente de belleza. ¿En qué te puedo ayudar hoy? ✨';
+
+  /* despedidas */
+  if(/(adios|hasta luego|bye|nos vemos|chao|hasta pronto)/.test(t))
+    return '¡Hasta luego! 💄 Fue un placer ayudarte. Vuelve pronto a Glow Beauty 🌸';
+
+  /* gracias */
+  if(/(gracias|thank|muchas gracias|muy amable)/.test(t))
+    return '¡De nada! 😊 Estoy aquí para lo que necesites. ¿Algo más en lo que te pueda ayudar? 💕';
+
+  /* precios / cuánto cuesta */
+  if(/(precio|cuesta|cuanto|valor|costo|lista|productos|catalogo|tienen)/.test(t))
+    return '¡Claro! 💅 Nuestros productos son: Labial Rosa $150 MXN, Base Líquida $280 MXN, Paleta de Sombras $350 MXN y Rubor Natural $220 MXN. ¿Cuál te interesa?';
+
+  /* labial */
+  if(/(labial|labios|boca|lip)/.test(t))
+    return 'Nuestro Labial Rosa 💄 es de $150 MXN, con ingredientes naturales, dura 24 horas y deja los labios super hidratados. ¡Es el favorito de todas!';
+
+  /* base */
+  if(/(base|base liquida|fondo|maquillaje base|piel|cutis)/.test(t))
+    return 'La Base Líquida 💧 es de $280 MXN, tiene SPF 15, es para piel mixta y da un acabado natural muy bonito. ¡Perfecta para el día a día!';
+
+  /* sombras / paleta */
+  if(/(sombra|paleta|ojos|eye|shadow)/.test(t))
+    return 'La Paleta de Sombras 👁 es de $350 MXN y trae 12 tonos preciosos, acabado mate y brillante. ¡Con esa paleta tienes looks para cualquier ocasión! ✨';
+
+  /* rubor / blush */
+  if(/(rubor|blush|mejillas|colorete|rosado|natural)/.test(t))
+    return 'El Rubor Natural 🌸 es de $220 MXN, polvo compacto con acabado satinado y dura 12 horas. ¡Le da un look super fresco y saludable al maquillaje!';
+
+  /* envío / entrega */
+  if(/(envio|enviar|entrega|domicilio|llega|pedido|shipping)/.test(t))
+    return 'Hacemos envíos a toda la república 🚚 en 3 a 5 días hábiles. Por el momento puedes hacer tu pedido directo en nuestra tienda. ¿Necesitas más info?';
+
+  /* pago */
+  if(/(pago|pagar|tarjeta|efectivo|transferencia|como pago)/.test(t))
+    return 'Aceptamos efectivo, tarjeta de débito/crédito y transferencia bancaria 💳. El pago se realiza al finalizar tu compra en el carrito. ¡Súper fácil!';
+
+  /* descuento / oferta / promocion */
+  if(/(descuento|oferta|promo|promo|sale|barato|rebaja)/.test(t))
+    return '¡Tenemos promociones especiales seguido! 🎉 Por el momento todos nuestros precios ya son muy accesibles. Síguenos para enterarte de las próximas ofertas 💕';
+
+  /* recomendación */
+  if(/(recomienda|recomendacion|cual compro|que compro|mejor|sugieres|que me llevas)/.test(t))
+    return 'Te recomiendo empezar con la Base Líquida + el Labial Rosa 💄 — es la combinación perfecta para un look natural y elegante. ¡Las dos juntas salen en $430 MXN!';
+
+  /* kit / combo */
+  if(/(kit|combo|todo|completo|set|paquete)/.test(t))
+    return 'Si llevas los 4 productos tienes un kit completo de maquillaje por $1,000 MXN 🎁 — ¡labial, base, sombras y rubor! El look perfecto para cualquier ocasión ✨';
+
+  /* ingredientes / natural / vegano */
+  if(/(ingrediente|natural|vegano|cruelty|quimico|componente)/.test(t))
+    return 'Todos nuestros productos de Glow Beauty son de fórmula natural y libre de crueldad animal 🌿💕 ¡Cuidas tu piel y también al planeta!';
+
+  /* dónde comprar / tienda */
+  if(/(donde|tienda|local|direccion|ubicacion|sucursal|comprar)/.test(t))
+    return 'Puedes comprar directamente aquí en nuestra tienda en línea 🛍 — agrega los productos al carrito y finaliza tu compra. ¡Es muy sencillo!';
+
+  /* respuesta por defecto */
+  const defaults = [
+    'Hmm, no entendí muy bien eso 😅 Puedes preguntarme sobre productos, precios, envíos o cómo comprar. ¡Con gusto te ayudo! 💕',
+    'No entendí tu mensaje, lo siento 🙈 Intenta preguntarme sobre nuestros productos o precios y te respondo al momento 💄',
+    'Uy, no logré entender eso 😬 Pero si me preguntas sobre maquillaje, productos o tu pedido, ¡soy toda tuya! 🌸'
+  ];
+  return defaults[Math.floor(Math.random() * defaults.length)];
+}
+
+function enviarMsg(){
+  const inp = document.getElementById('chat-input');
+  const txt = inp.value.trim();
+  if(!txt) return;
+  inp.value = '';
+  addMsgUser(txt);
+
+  setTimeout(() => {
+    const resp = respuestaGlowy(txt);
+    addMsgBot(resp);
+  }, 700);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+mostrarCarrito();
+renderTabla();
+setTimeout(() => {
+  document.getElementById('chat-badge').style.display = 'flex';
+}, 4000);
+</script>
+</body>
+</html>
